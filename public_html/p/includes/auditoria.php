@@ -56,6 +56,7 @@ const AUDITORIA_ACOES = [
         'lead_excluido'        => 'Lead excluído',
         'util_excluido'        => 'Recurso útil excluído',
         'site_personalizado'   => 'Página inicial alterada',
+        'alertas_limpos'       => 'Alertas da manutenção revisados',
     ],
 ];
 

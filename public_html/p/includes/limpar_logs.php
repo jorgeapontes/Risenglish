@@ -23,6 +23,8 @@
  *   7b. Apaga sobras que não devem existir no site (log de depuração antigo, endpoints sem uso e,
  *      se já houver backup novo, dumps .sql esquecidos na raiz do public_html).
  *  10. Se houver qualquer problema, envia UM e-mail de alerta para o endereço em site_settings.alerta_email.
+ *  11. Toda segunda-feira, sem alertas, envia um resumo semanal ("tudo certo") para o mesmo endereço.
+ *      Opção --resumo-semanal força o envio do resumo (para testar).
  *
  * O nome do arquivo foi mantido (antes só limpava logs_acesso) para não precisar mudar o cron.
  */
@@ -401,6 +403,72 @@ if ($limiteDiscoMb > 0) {
 $emailEnviado = enviar_alerta($alertas, $emailAlerta);
 if ($alertas && !$emailEnviado) {
     error_log('Manutenção: havia alertas, mas o e-mail não foi enviado (verifique o SMTP e o alerta_email).');
+}
+
+// =====================================================================
+// 11. Resumo semanal: toda segunda-feira, quando não houve alerta (com alerta, o e-mail acima já avisa).
+//     Serve de "prova de vida": se numa segunda ele não chegar, algo parou. --resumo-semanal força o envio.
+// =====================================================================
+$forcarResumo = in_array('--resumo-semanal', $argv ?? [], true);
+if (($forcarResumo || date('N') === '1') && !$alertas && filter_var($emailAlerta, FILTER_VALIDATE_EMAIL)) {
+    try {
+        $stmt = $pdo->prepare("SELECT setting_value FROM site_settings WHERE setting_key = 'resumo_semanal_enviado_em'");
+        $stmt->execute();
+        if ($forcarResumo || $stmt->fetchColumn() !== date('Y-m-d')) { // uma vez por dia, mesmo se o cron rodar de novo
+            $seteDias = date('Y-m-d H:i:s', strtotime('-7 days'));
+            $contar = function (string $sql, array $params = []) use ($pdo): int {
+                $stmt = $pdo->prepare($sql);
+                $stmt->execute($params);
+                return (int) $stmt->fetchColumn();
+            };
+            $execucoesSemana = $contar("SELECT COUNT(*) FROM cron_execucoes WHERE data_hora >= ?", [$seteDias]) + 1; // + a de hoje
+            $alertasSemana = $contar("SELECT COUNT(*) FROM cron_execucoes WHERE status <> 'ok' AND data_hora >= ?", [$seteDias]);
+            $loginsSemana = $contar("SELECT COUNT(*) FROM logs_acesso WHERE tipo_evento = 'login_sucesso' AND data_acesso >= NOW() - INTERVAL 7 DAY");
+            $falhasSemana = $contar("SELECT COUNT(*) FROM logs_acesso WHERE tipo_evento = 'login_falha' AND data_acesso >= NOW() - INTERVAL 7 DAY");
+            $acoesSemana = $contar("SELECT COUNT(*) FROM logs_auditoria WHERE data_hora >= ?", [$seteDias]);
+            $negadosSemana = $contar("SELECT COUNT(*) FROM logs_auditoria WHERE acao = 'acesso_negado' AND data_hora >= ?", [$seteDias]);
+            $backupsGuardados = glob($pastaBackups . '/backup_*.sql.gz') ?: [];
+            $usoTotal = tamanho_pasta($pastaRaiz) + tamanho_pasta(PASTA_PRIVADA);
+            $logErros = PASTA_PRIVADA . '/logs/erros_site.log';
+            $tamanhoLogErros = is_file($logErros) ? filesize($logErros) : 0;
+
+            $linhasResumo = [
+                'Manutenção diária' => "{$execucoesSemana} execução(ões) nos últimos 7 dias" . ($alertasSemana ? " · {$alertasSemana} com alerta" : ' · todas sem alerta'),
+                'Último backup'     => $ultimoBackup ? date('d/m/Y', strtotime($ultimoBackup)) . ' · ' . count($backupsGuardados) . ' guardado(s)' : 'nenhum',
+                'Espaço usado'      => mb($usoTotal) . ($limiteDiscoMb > 0 ? ' de ' . number_format($limiteDiscoMb, 0, ',', '.') . ' MB (' . round($usoTotal / ($limiteDiscoMb * 1048576) * 100, 1) . '%)' : '')
+                    . ' · banco ' . mb($tamanhoBanco) . ', arquivos ' . mb($tamanhoUploads),
+                'Logins'            => "{$loginsSemana} na semana · {$falhasSemana} senha(s) errada(s)",
+                'Auditoria'         => "{$acoesSemana} ação(ões) registrada(s)" . ($negadosSemana ? " · {$negadosSemana} acesso(s) negado(s)" : ''),
+                'Erros do site'     => $tamanhoLogErros > 0 ? 'há registros (' . mb($tamanhoLogErros) . ') — veja a seção Erros' : 'nenhum registrado',
+            ];
+            // "Tudo certo" só quando a semana não teve alerta nem erro registrado no site
+            $tudoCerto = !$alertasSemana && $tamanhoLogErros === 0;
+            $situacao = $tudoCerto ? 'Tudo certo.' : 'Houve algo na semana: confira a seção Saúde.';
+            $tabela = '';
+            foreach ($linhasResumo as $rotulo => $valor) {
+                $tabela .= '<tr><td style="padding:6px 12px 6px 0;color:#6c757d;white-space:nowrap;vertical-align:top">' . $rotulo . '</td>'
+                    . '<td style="padding:6px 0;color:#0B2C59">' . htmlspecialchars($valor, ENT_QUOTES, 'UTF-8') . '</td></tr>';
+            }
+            $html = '<p>Resumo semanal do Risenglish — ' . date('d/m/Y') . '. <strong>' . $situacao . '</strong></p>'
+                . '<table style="border-collapse:collapse;font-family:Arial,sans-serif;font-size:14px">' . $tabela . '</table>'
+                . '<p style="color:#6c757d;font-size:13px">Este e-mail chega toda segunda-feira. Se numa segunda ele não chegar, algo parou: '
+                . 'entre com o usuário master e confira a seção Saúde.</p>';
+            $texto = "Resumo semanal do Risenglish — " . date('d/m/Y') . ". {$situacao}\n";
+            foreach ($linhasResumo as $rotulo => $valor) {
+                $texto .= "- {$rotulo}: {$valor}\n";
+            }
+            if (enviarEmailSimples($emailAlerta, 'Risenglish', '[Risenglish] Resumo semanal: ' . ($tudoCerto ? 'tudo certo' : 'confira a Saúde'), $html, $texto)) {
+                $pdo->prepare("INSERT INTO site_settings (setting_key, setting_value) VALUES ('resumo_semanal_enviado_em', ?)
+                               ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value)")->execute([date('Y-m-d')]);
+                $resumo['resumo_semanal'] = 'enviado';
+            } else {
+                $resumo['resumo_semanal'] = 'FALHOU';
+                error_log('Manutenção: o resumo semanal não foi enviado (verifique o SMTP e o alerta_email).');
+            }
+        }
+    } catch (Throwable $e) {
+        error_log('Manutenção (resumo semanal): ' . $e->getMessage());
+    }
 }
 
 $partes = [];

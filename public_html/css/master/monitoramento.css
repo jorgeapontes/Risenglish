@@ -332,3 +332,24 @@ table.em-cartoes td.resumo-cron {
     color: #495057;
     overflow-wrap: anywhere;
 }
+
+/* Saúde → histórico: separa as 10 últimas dos alertas antigos ainda não revisados */
+.tabela-acessos tr.linha-separador > td {
+    padding: 8px 15px;
+    background: #fff1e6;
+    color: #a8510b;
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+}
+
+table.em-cartoes tr.linha-separador {
+    grid-column: 1 / -1;
+    padding: 0;
+    background: #fff1e6;
+}
+
+table.em-cartoes tr.linha-separador > td::before {
+    display: none;
+}

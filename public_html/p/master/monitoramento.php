@@ -184,6 +184,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['acao'] ?? '') === 'senha')
     header('Location: monitoramento?aba=configuracoes');
     exit;
 }
+// ===== Limpar alertas: execuções com alerta até agora deixam de ficar presas no histórico =====
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['acao'] ?? '') === 'limpar_alertas') {
+    if (hash_equals($_SESSION['csrf_monitoramento'], (string) ($_POST['csrf'] ?? ''))) {
+        set_setting('cron_alertas_revisados_ate', date('Y-m-d H:i:s'));
+        registrar_auditoria('alertas_limpos', 'Marcou os alertas da manutenção como revisados', 'cron');
+        $_SESSION['monitoramento_msg'] = ['success', 'Alertas marcados como revisados.'];
+    }
+    header('Location: monitoramento?aba=saude');
+    exit;
+}
+
 $mensagem = $_SESSION['monitoramento_msg'] ?? null;
 unset($_SESSION['monitoramento_msg']);
 
@@ -193,9 +204,19 @@ $pastaBackups = PASTA_PRIVADA . '/backups';
 $arquivoErros = PASTA_PRIVADA . '/logs/erros_site.log';
 
 // ===== Dados comuns: última execução do cron e backups =====
+// Histórico: as 10 últimas execuções e, além delas, as com alerta que ainda não foram revisadas ("Limpar")
 $execucoes = [];
+$alertasAntigos = [];
+$alertasPendentes = 0;
 try {
-    $execucoes = $pdo->query("SELECT * FROM cron_execucoes ORDER BY data_hora DESC LIMIT 30")->fetchAll(PDO::FETCH_ASSOC);
+    $execucoes = $pdo->query("SELECT * FROM cron_execucoes ORDER BY data_hora DESC LIMIT 10")->fetchAll(PDO::FETCH_ASSOC);
+    $revisadosAte = get_setting('cron_alertas_revisados_ate', '1970-01-01 00:00:00');
+    $stmt = $pdo->prepare("SELECT * FROM cron_execucoes WHERE status <> 'ok' AND data_hora > ? ORDER BY data_hora DESC");
+    $stmt->execute([$revisadosAte]);
+    $naoRevisados = $stmt->fetchAll(PDO::FETCH_ASSOC);
+    $alertasPendentes = count($naoRevisados);
+    $idsDasDez = array_column($execucoes, 'id');
+    $alertasAntigos = array_values(array_filter($naoRevisados, fn ($ex) => !in_array($ex['id'], $idsDasDez)));
 } catch (Throwable $e) {
     error_log('Monitoramento: ' . $e->getMessage());
 }
@@ -450,7 +471,19 @@ if ($aba === 'erros') {
                 </div>
             <?php endif; ?>
 
-            <h2 class="titulo-secao">Últimas execuções da manutenção</h2>
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                <h2 class="titulo-secao mb-0">Últimas execuções da manutenção</h2>
+                <?php if ($alertasPendentes > 0): ?>
+                    <form method="POST" onsubmit="return confirm('Marcar os alertas como revisados? Os mais antigos que as 10 últimas execuções saem da lista.');">
+                        <input type="hidden" name="acao" value="limpar_alertas">
+                        <input type="hidden" name="csrf" value="<?= e($_SESSION['csrf_monitoramento']) ?>">
+                        <button type="submit" class="btn btn-sm btn-outline-secondary">
+                            <i class="fas fa-check me-1"></i> Limpar alertas (<?= $alertasPendentes ?>)
+                        </button>
+                    </form>
+                <?php endif; ?>
+            </div>
+            <p class="contagem-acessos">As 10 mais recentes. Execuções com alerta continuam aqui até você clicar em "Limpar alertas".</p>
             <div class="table-responsive mb-4">
                 <table class="table tabela-acessos tabela-cartoes">
                     <thead>
@@ -471,6 +504,19 @@ if ($aba === 'erros') {
                                 <td class="texto-secundario resumo-cron"><?= e($execucao['resumo']) ?></td>
                             </tr>
                         <?php endforeach; ?>
+                        <?php if ($alertasAntigos): ?>
+                            <tr class="linha-separador"><td colspan="4">Alertas anteriores ainda não revisados</td></tr>
+                            <?php foreach ($alertasAntigos as $execucao): ?>
+                                <tr>
+                                    <td class="text-nowrap"><?= date('d/m/Y H:i', strtotime($execucao['data_hora'])) ?></td>
+                                    <td class="text-nowrap">
+                                        <span class="selo atencao" title="<?= e($execucao['alertas']) ?>">Alerta<?= $execucao['email_enviado'] ? ' · e-mail enviado' : '' ?></span>
+                                    </td>
+                                    <td class="texto-secundario"><?= (int) $execucao['duracao_segundos'] ?> s</td>
+                                    <td class="texto-secundario resumo-cron"><?= e($execucao['alertas'] ?: $execucao['resumo']) ?></td>
+                                </tr>
+                            <?php endforeach; ?>
+                        <?php endif; ?>
                         <?php if (!$execucoes): ?>
                             <tr><td colspan="4" class="text-center py-4 texto-vazio">Nenhuma execução registrada ainda.</td></tr>
                         <?php endif; ?>
