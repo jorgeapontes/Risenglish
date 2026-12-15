@@ -19,6 +19,8 @@ error_log
 
 # Dumps de banco de dados (podem conter dados reais de usuários)
 *.sql
+# Exceção: só a estrutura do banco, sem dados
+!database/schema.sql
 
 # Logs de execução
 /public_html/p/includes/cron_log.txt
