@@ -20,7 +20,7 @@ $aluno_id = $_SESSION['user_id'];
 $aluno_nome = $_SESSION['user_nome'] ?? 'Aluno';
 // Recuperar email para a marca d'água
 $aluno_email = $_SESSION['user_email'] ?? ''; 
-$aula_id = $_GET['id'];
+$aula_id = (int) $_GET['id']; // inteiro: o valor também é usado dentro do <script>
 
 // Consulta para obter os detalhes da aula
 $sql_aula = "
@@ -881,7 +881,12 @@ $total_notificacoes_nao_lidas = $stmt_notif->fetch(PDO::FETCH_ASSOC)['total'];
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-    <script>var AVATAR_ALUNO_ITEM = <?= json_encode($avatarAlunoItem, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;</script>
+    <script>var AVATAR_ALUNO_ITEM = <?= json_encode($avatarAlunoItem, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
+    // Escapa texto antes de inserir com innerHTML (anotações vêm do usuário)
+    function escapeHtmlAnotacao(texto) {
+        return String(texto).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+</script>
     <script>
         // Inicializar todos os collapses como fechados por padrão
         document.addEventListener('DOMContentLoaded', function() {
@@ -974,7 +979,7 @@ $total_notificacoes_nao_lidas = $stmt_notif->fetch(PDO::FETCH_ASSOC)['total'];
 
                         var formData = new FormData();
                         formData.append('acao', 'create');
-                        formData.append('aula_id', '<?= $aula_id ?>');
+                        formData.append('aula_id', <?= js((string) $aula_id) ?>);
                         formData.append('conteudo', conteudo);
 
                         fetch('../ajax_anotacoes_item', {
@@ -989,8 +994,8 @@ $total_notificacoes_nao_lidas = $stmt_notif->fetch(PDO::FETCH_ASSOC)['total'];
                                 var div = document.createElement('div');
                                 div.className = 'minha-anotacao-item mb-2';
                                 div.setAttribute('data-item-id', data.item.id);
-                                div.innerHTML = '<div class="d-flex justify-content-between align-items-start"><small class="text-success small d-block">' + (data.item.data_criacao ? data.item.data_criacao : '') + '</small><small class="text-muted small ms-2">' + AVATAR_ALUNO_ITEM + '<span class="badge bg-success">Você</span></small></div>' +
-                                        '<p class="mb-0 item-conteudo">' + (data.item.conteudo.replace(/\n/g, '<br>')) + '</p>' +
+                                div.innerHTML = '<div class="d-flex justify-content-between align-items-start"><small class="text-success small d-block">' + escapeHtmlAnotacao(data.item.data_criacao || '') + '</small><small class="text-muted small ms-2">' + AVATAR_ALUNO_ITEM + '<span class="badge bg-success">Você</span></small></div>' +
+                                        '<p class="mb-0 item-conteudo">' + escapeHtmlAnotacao(data.item.conteudo).replace(/\n/g, '<br>') + '</p>' +
                                         '<div class="mt-1"><button type="button" class="btn btn-sm btn-outline-secondary btn-edit-item" data-item-id="' + data.item.id + '">Editar</button> <button type="button" class="btn btn-sm btn-outline-danger btn-delete-item" data-item-id="' + data.item.id + '">Apagar</button></div>';
                                 lista.appendChild(div);
                                 // limpar textarea
@@ -1067,7 +1072,7 @@ $total_notificacoes_nao_lidas = $stmt_notif->fetch(PDO::FETCH_ASSOC)['total'];
                             }).then(r => r.json()).then(d => {
                                 saveBtn.disabled = false; saveBtn.textContent = 'Salvar';
                                 if (d.success) {
-                                    if (conteudoEl) { conteudoEl.innerHTML = d.item.conteudo.replace(/\n/g, '<br>'); conteudoEl.style.display = ''; }
+                                    if (conteudoEl) { conteudoEl.innerHTML = escapeHtmlAnotacao(d.item.conteudo).replace(/\n/g, '<br>'); conteudoEl.style.display = ''; }
                                     ta.remove(); editActions.remove(); if (btnArea) btnArea.style.display = '';
                                 } else {
                                     alert(d.error || 'Erro');

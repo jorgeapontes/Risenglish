@@ -423,7 +423,7 @@ function get_youtube_id($url) {
                         <?php if (!empty($recursos)): ?>
                             <ul class="list-group mb-3">
                                 <?php foreach ($recursos as $r): ?>
-                                    <li class="list-group-item file-list-item subpasta-file-item d-flex justify-content-between align-items-center" onclick="abrirRecurso('<?= (int) $r['id'] ?>', '<?= htmlspecialchars($r['caminho_arquivo']) ?>', '<?= $r['tipo_arquivo'] ?>', '<?= htmlspecialchars($r['titulo']) ?>')">
+                                    <li class="list-group-item file-list-item subpasta-file-item d-flex justify-content-between align-items-center" onclick="abrirRecurso('<?= (int) $r['id'] ?>', <?= js_attr($r['caminho_arquivo']) ?>, <?= js_attr($r['tipo_arquivo']) ?>, <?= js_attr($r['titulo']) ?>)">
                                         <div>
                                             <i class="<?= get_file_icon($r['tipo_arquivo'], $r['caminho_arquivo']) ?> fa-lg me-2"></i>
                                             <strong><?= htmlspecialchars($r['titulo']) ?></strong>
@@ -511,7 +511,7 @@ function get_youtube_id($url) {
                                                 <ul class="list-group">
                                                     <?php foreach ($arquivos_por_subpasta[$subpastaId] as $arq): ?>
                                                         <li class="list-group-item file-list-item subpasta-file-item d-flex justify-content-between align-items-center"
-                                                            onclick="abrirRecurso('<?= (int) $arq['id'] ?>', '<?= htmlspecialchars($arq['caminho_arquivo']) ?>', '<?= $arq['tipo_arquivo'] ?>', '<?= htmlspecialchars($arq['titulo']) ?>')">
+                                                            onclick="abrirRecurso('<?= (int) $arq['id'] ?>', <?= js_attr($arq['caminho_arquivo']) ?>, <?= js_attr($arq['tipo_arquivo']) ?>, <?= js_attr($arq['titulo']) ?>)">
                                                             <div>
                                                                 <i class="<?= get_file_icon($arq['tipo_arquivo'], $arq['caminho_arquivo']) ?> fa-lg me-2"></i>
                                                                 <strong><?= htmlspecialchars($arq['titulo']) ?></strong>

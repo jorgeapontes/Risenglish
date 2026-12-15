@@ -219,7 +219,7 @@ function getOrigemIcone($origem) {
                                         </a></li>
                                         <?php endif; endforeach; ?>
                                         <li class="divider"></li>
-                                        <li><a href="#" class="text-danger" onclick="event.preventDefault(); closeAllMenus(); excluirLead(<?php echo $lead['id']; ?>, '<?php echo htmlspecialchars(addslashes($lead['nome'])); ?>')"><i class="fas fa-trash-alt me-2"></i>Excluir</a></li>
+                                        <li><a href="#" class="text-danger" onclick="event.preventDefault(); closeAllMenus(); excluirLead(<?php echo $lead['id']; ?>, <?php echo js_attr($lead['nome']); ?>)"><i class="fas fa-trash-alt me-2"></i>Excluir</a></li>
                                     </ul>
                                 </div>
                             </div>

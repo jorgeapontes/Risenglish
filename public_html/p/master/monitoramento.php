@@ -569,7 +569,7 @@ if ($aba === 'erros') {
                                 <button type="submit" class="btn btn-sm btn-outline-secondary"><i class="fas fa-unlock me-1"></i> Desbloquear</button>
                             </form>
                         <?php endif; ?>
-                        <form method="POST" class="d-inline" onsubmit="return confirm('<?= $adm['status'] === 'ativo' ? 'Desativar' : 'Ativar' ?> a conta de <?= e(addslashes($adm['nome'])) ?>?');">
+                        <form method="POST" class="d-inline" onsubmit="return confirm(<?= js_attr(($adm['status'] === 'ativo' ? 'Desativar' : 'Ativar') . ' a conta de ' . $adm['nome'] . '?') ?>);">
                             <input type="hidden" name="acao" value="admin_status">
                             <input type="hidden" name="usuario_id" value="<?= (int) $adm['id'] ?>">
                             <input type="hidden" name="csrf" value="<?= e($_SESSION['csrf_monitoramento']) ?>">

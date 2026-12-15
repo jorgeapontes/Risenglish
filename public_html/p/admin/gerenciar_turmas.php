@@ -156,11 +156,11 @@ $professores = $pdo->query($sql_professores)->fetchAll(PDO::FETCH_ASSOC);
                                     <i class="fas fa-user-plus"></i> Alunos
                                 </a>
                                 <button class="btn btn-sm btn-outline-primary me-2" 
-                                        onclick="openEditTurmaModal(<?= $turma['id'] ?>, '<?= htmlspecialchars($turma['nome_turma'], ENT_QUOTES) ?>', '<?= htmlspecialchars($turma['professor_id'] ?? '', ENT_QUOTES) ?>', '<?= htmlspecialchars($turma['link_aula'] ?? '', ENT_QUOTES) ?>')">
+                                        onclick="openEditTurmaModal(<?= $turma['id'] ?>, <?= js_attr($turma['nome_turma']) ?>, <?= js_attr($turma['professor_id'] ?? '') ?>, <?= js_attr($turma['link_aula'] ?? '') ?>)">
                                     <i class="fas fa-edit"></i> Editar
                                 </button>
                                 <button class="btn btn-sm btn-outline-danger" 
-                                        onclick="confirmRemove(<?= $turma['id'] ?>, '<?= htmlspecialchars($turma['nome_turma'], ENT_QUOTES) ?>')">
+                                        onclick="confirmRemove(<?= $turma['id'] ?>, <?= js_attr($turma['nome_turma']) ?>)">
                                     <i class="fas fa-trash-alt"></i> Remover
                                 </button>
                             </td>

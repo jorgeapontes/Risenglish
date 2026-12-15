@@ -380,10 +380,10 @@ $icones_disponiveis = [
                                         <span class="badge-count"><?= $total_temas ?> temas</span>
                                         <div class="btn-group">
                                             <?php if ($grupo['professor_id'] == $professor_id): ?>
-                                                <button class="btn btn-sm btn-link text-primary" onclick="event.stopPropagation(); editarGrupo(<?= $grupo['id'] ?>, '<?= htmlspecialchars($grupo['nome']) ?>', '<?= htmlspecialchars($grupo['descricao']) ?>', '<?= $grupo['cor'] ?>', '<?= $grupo['icone'] ?>')">
+                                                <button class="btn btn-sm btn-link text-primary" onclick="event.stopPropagation(); editarGrupo(<?= $grupo['id'] ?>, <?= js_attr($grupo['nome']) ?>, <?= js_attr($grupo['descricao'] ?? '') ?>, <?= js_attr($grupo['cor'] ?? '') ?>, <?= js_attr($grupo['icone'] ?? '') ?>)">
                                                     <i class="fas fa-edit"></i>
                                                 </button>
-                                                <button class="btn btn-sm btn-link text-danger" onclick="event.stopPropagation(); confirmarExclusaoGrupo(<?= $grupo['id'] ?>, '<?= htmlspecialchars($grupo['nome']) ?>')">
+                                                <button class="btn btn-sm btn-link text-danger" onclick="event.stopPropagation(); confirmarExclusaoGrupo(<?= $grupo['id'] ?>, <?= js_attr($grupo['nome']) ?>)">
                                                     <i class="fas fa-trash-alt"></i>
                                                 </button>
                                             <?php else: ?>
@@ -420,13 +420,13 @@ $icones_disponiveis = [
                                                     </div>
                                                     <div class="actions d-flex">
                                                         <?php if ($tema['professor_id'] == $professor_id): ?>
-                                                            <button class="btn btn-sm btn-link text-primary me-2" onclick="event.stopPropagation(); editarTema(<?= $tema['id'] ?>, '<?= htmlspecialchars($tema['titulo']) ?>', '<?= htmlspecialchars($tema['descricao']) ?>', <?= $tema['grupo_id'] ?: 'null' ?>)">
+                                                            <button class="btn btn-sm btn-link text-primary me-2" onclick="event.stopPropagation(); editarTema(<?= $tema['id'] ?>, <?= js_attr($tema['titulo']) ?>, <?= js_attr($tema['descricao'] ?? '') ?>, <?= $tema['grupo_id'] ?: 'null' ?>)">
                                                                 <i class="fas fa-edit"></i>
                                                             </button>
-                                                            <button class="btn btn-sm btn-link text-warning me-2" onclick="event.stopPropagation(); abrirModalMover(<?= $tema['id'] ?>, '<?= htmlspecialchars($tema['titulo']) ?>', <?= $tema['grupo_id'] ?: 'null' ?>)">
+                                                            <button class="btn btn-sm btn-link text-warning me-2" onclick="event.stopPropagation(); abrirModalMover(<?= $tema['id'] ?>, <?= js_attr($tema['titulo']) ?>, <?= $tema['grupo_id'] ?: 'null' ?>)">
                                                                 <i class="fas fa-arrows-alt"></i>
                                                             </button>
-                                                            <button class="btn btn-sm btn-link text-danger" onclick="event.stopPropagation(); confirmarExclusaoTema(<?= $tema['id'] ?>, '<?= htmlspecialchars($tema['titulo']) ?>')">
+                                                            <button class="btn btn-sm btn-link text-danger" onclick="event.stopPropagation(); confirmarExclusaoTema(<?= $tema['id'] ?>, <?= js_attr($tema['titulo']) ?>)">
                                                                 <i class="fas fa-trash-alt"></i>
                                                             </button>
                                                         <?php else: ?>
@@ -480,13 +480,13 @@ $icones_disponiveis = [
                                                     </div>
                                                     <div class="actions d-flex">
                                                         <?php if ($tema['professor_id'] == $professor_id): ?>
-                                                            <button class="btn btn-sm btn-link text-primary me-2" onclick="event.stopPropagation(); editarTema(<?= $tema['id'] ?>, '<?= htmlspecialchars($tema['titulo']) ?>', '<?= htmlspecialchars($tema['descricao']) ?>', <?= $tema['grupo_id'] ?: 'null' ?>)">
+                                                            <button class="btn btn-sm btn-link text-primary me-2" onclick="event.stopPropagation(); editarTema(<?= $tema['id'] ?>, <?= js_attr($tema['titulo']) ?>, <?= js_attr($tema['descricao'] ?? '') ?>, <?= $tema['grupo_id'] ?: 'null' ?>)">
                                                                 <i class="fas fa-edit"></i>
                                                             </button>
-                                                            <button class="btn btn-sm btn-link text-warning me-2" onclick="event.stopPropagation(); abrirModalMover(<?= $tema['id'] ?>, '<?= htmlspecialchars($tema['titulo']) ?>', <?= $tema['grupo_id'] ?: 'null' ?>)">
+                                                            <button class="btn btn-sm btn-link text-warning me-2" onclick="event.stopPropagation(); abrirModalMover(<?= $tema['id'] ?>, <?= js_attr($tema['titulo']) ?>, <?= $tema['grupo_id'] ?: 'null' ?>)">
                                                                 <i class="fas fa-arrows-alt"></i>
                                                             </button>
-                                                            <button class="btn btn-sm btn-link text-danger" onclick="event.stopPropagation(); confirmarExclusaoTema(<?= $tema['id'] ?>, '<?= htmlspecialchars($tema['titulo']) ?>')">
+                                                            <button class="btn btn-sm btn-link text-danger" onclick="event.stopPropagation(); confirmarExclusaoTema(<?= $tema['id'] ?>, <?= js_attr($tema['titulo']) ?>)">
                                                                 <i class="fas fa-trash-alt"></i>
                                                             </button>
                                                         <?php else: ?>

@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/env.php';
+require_once __DIR__ . '/funcoes.php';
 
 // Pasta privada, FORA do public_html (o navegador não alcança): backups do banco e log de erros do site.
 // Produção: /home/u569225384/domains/risenglish.com.br/privado

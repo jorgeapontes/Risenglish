@@ -152,11 +152,11 @@ try {
                             <td><?= (new DateTime($recurso['data_criacao']))->format('d/m/Y') ?></td>
                             <td>
                                 <button class="btn btn-sm btn-outline-primary me-2" 
-                                        onclick="openEditRecursoModal(<?= $recurso['id'] ?>, '<?= htmlspecialchars($recurso['titulo'], ENT_QUOTES) ?>', '<?= htmlspecialchars($recurso['link'], ENT_QUOTES) ?>', '<?= htmlspecialchars($recurso['descricao'], ENT_QUOTES) ?>')">
+                                        onclick="openEditRecursoModal(<?= $recurso['id'] ?>, <?= js_attr($recurso['titulo']) ?>, <?= js_attr($recurso['link']) ?>, <?= js_attr($recurso['descricao'] ?? '') ?>)">
                                     <i class="fas fa-edit"></i> Editar
                                 </button>
                                 <button class="btn btn-sm btn-outline-danger" 
-                                        onclick="confirmDelete(<?= $recurso['id'] ?>, '<?= htmlspecialchars($recurso['titulo'], ENT_QUOTES) ?>')">
+                                        onclick="confirmDelete(<?= $recurso['id'] ?>, <?= js_attr($recurso['titulo']) ?>)">
                                     <i class="fas fa-trash-alt"></i> Excluir
                                 </button>
                             </td>

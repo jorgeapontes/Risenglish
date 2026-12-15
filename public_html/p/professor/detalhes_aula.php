@@ -1132,7 +1132,12 @@ $total_notificacoes_nao_lidas = $stmt_notif->fetch(PDO::FETCH_ASSOC)['total'];
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-    <script>var AVATAR_PROFESSOR_ITEM = <?= json_encode($avatarProfessorItem, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;</script>
+    <script>var AVATAR_PROFESSOR_ITEM = <?= json_encode($avatarProfessorItem, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
+    // Escapa texto antes de inserir com innerHTML (anotações vêm do usuário)
+    function escapeHtmlAnotacao(texto) {
+        return String(texto).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+</script>
     <script>
     // Estado dos grupos (expandido/recolhido)
     let gruposExpandidos = JSON.parse(localStorage.getItem('gruposExpandidosDetalhes')) || {};
@@ -1406,7 +1411,7 @@ $total_notificacoes_nao_lidas = $stmt_notif->fetch(PDO::FETCH_ASSOC)['total'];
                     }).then(r => r.json()).then(d => {
                         saveBtn.disabled = false; saveBtn.textContent = 'Salvar';
                         if (d.success) {
-                            if (conteudoEl) { conteudoEl.innerHTML = d.item.conteudo.replace(/\n/g, '<br>'); conteudoEl.style.display = ''; }
+                            if (conteudoEl) { conteudoEl.innerHTML = escapeHtmlAnotacao(d.item.conteudo).replace(/\n/g, '<br>'); conteudoEl.style.display = ''; }
                             ta.remove(); editActions.remove(); if (btnArea) btnArea.style.display = '';
                             displayAlert('Item atualizado', 'success');
                         } else {
@@ -1452,8 +1457,8 @@ $total_notificacoes_nao_lidas = $stmt_notif->fetch(PDO::FETCH_ASSOC)['total'];
                         var div = document.createElement('div');
                         div.className = 'comentario-professor-area mb-2';
                         div.setAttribute('data-item-id', d.item.id);
-                        div.innerHTML = '<small class="text-primary fw-bold d-block mb-1">' + AVATAR_PROFESSOR_ITEM + 'Comentário do professor <span class="text-muted small"> - ' + (d.item.data_criacao ? d.item.data_criacao : '') + '</span></small>' +
-                                        '<p class="mb-0 item-conteudo">' + d.item.conteudo.replace(/\n/g, '<br>') + '</p>' +
+                        div.innerHTML = '<small class="text-primary fw-bold d-block mb-1">' + AVATAR_PROFESSOR_ITEM + 'Comentário do professor <span class="text-muted small"> - ' + escapeHtmlAnotacao(d.item.data_criacao || '') + '</span></small>' +
+                                        '<p class="mb-0 item-conteudo">' + escapeHtmlAnotacao(d.item.conteudo).replace(/\n/g, '<br>') + '</p>' +
                                         '<div class="mt-1"><button type="button" class="btn btn-sm btn-outline-secondary btn-edit-item" data-item-id="' + d.item.id + '">Editar</button> <button type="button" class="btn btn-sm btn-outline-danger btn-delete-item" data-item-id="' + d.item.id + '">Apagar</button></div>';
                         lista.appendChild(div);
                         // limpar textarea (garantido) e atualizar contador

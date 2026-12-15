@@ -358,7 +358,7 @@ $total_notificacoes_nao_lidas = $stmt_notif->fetch(PDO::FETCH_ASSOC)['total'];
                                                     </a>
                                                     
                                                     <button class="btn btn-sm btn-primary" 
-                                                            onclick="abrirModalEdicao(<?= $aula['id'] ?>, <?= $aula['turma_id'] ?>, '<?= htmlspecialchars(addslashes($aula['titulo_aula'])) ?>', '<?= $aula['data_aula'] ?>', '<?= substr($aula['horario'], 0, 5) ?>', '<?= htmlspecialchars(addslashes($aula['descricao'] ?? '')) ?>')"
+                                                            onclick="abrirModalEdicao(<?= $aula['id'] ?>, <?= $aula['turma_id'] ?>, <?= js_attr($aula['titulo_aula']) ?>, <?= js_attr($aula['data_aula']) ?>, <?= js_attr(substr($aula['horario'], 0, 5)) ?>, <?= js_attr($aula['descricao'] ?? '') ?>)"
                                                             title="Editar Aula">
                                                         <i class="fas fa-edit"></i>
                                                     </button>

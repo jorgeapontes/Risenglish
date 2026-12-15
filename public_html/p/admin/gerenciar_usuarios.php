@@ -505,7 +505,7 @@ if (isset($_GET['pesquisa']) && !empty(trim($_GET['pesquisa']))) {
                                     </td>
                                     <td style="min-width: 180px;">
                                         <button class="btn btn-sm btn-outline-info me-1" 
-                                                onclick="openAnexosModal(<?= $professor['id'] ?>, '<?= htmlspecialchars($professor['nome'], ENT_QUOTES) ?>')" 
+                                                onclick="openAnexosModal(<?= $professor['id'] ?>, <?= js_attr($professor['nome']) ?>)" 
                                                 title="Gerenciar Anexos">
                                             <i class="fas fa-paperclip"></i>
                                         </button>
@@ -517,7 +517,7 @@ if (isset($_GET['pesquisa']) && !empty(trim($_GET['pesquisa']))) {
                                         </button>
 
                                         <button class="btn btn-sm btn-outline-dark me-1" 
-                                                onclick="confirmToggle(<?= $professor['id'] ?>, '<?= htmlspecialchars($professor['nome'], ENT_QUOTES) ?>', '<?= $professor['status'] ?>')"
+                                                onclick="confirmToggle(<?= $professor['id'] ?>, <?= js_attr($professor['nome']) ?>, <?= js_attr($professor['status']) ?>)"
                                                 title="<?= $professor['status'] == 'ativo' ? 'Desativar' : 'Ativar' ?>">
                                             <?php if ($professor['status'] == 'ativo'): ?>
                                                 <i class="fas fa-user-slash"></i>
@@ -527,7 +527,7 @@ if (isset($_GET['pesquisa']) && !empty(trim($_GET['pesquisa']))) {
                                         </button>
 
                                         <button class="btn btn-sm btn-outline-danger" 
-                                                onclick="confirmRemove(<?= $professor['id'] ?>, '<?= htmlspecialchars($professor['nome'], ENT_QUOTES) ?>')"
+                                                onclick="confirmRemove(<?= $professor['id'] ?>, <?= js_attr($professor['nome']) ?>)"
                                                 title="Remover">
                                             <i class="fas fa-trash-alt"></i>
                                         </button>
@@ -593,7 +593,7 @@ if (isset($_GET['pesquisa']) && !empty(trim($_GET['pesquisa']))) {
                                     </td>
                                     <td style="min-width: 180px;">
                                         <button class="btn btn-sm btn-outline-info me-1" 
-                                                onclick="openAnexosModal(<?= $aluno['id'] ?>, '<?= htmlspecialchars($aluno['nome'], ENT_QUOTES) ?>')" 
+                                                onclick="openAnexosModal(<?= $aluno['id'] ?>, <?= js_attr($aluno['nome']) ?>)" 
                                                 title="Gerenciar Anexos">
                                             <i class="fas fa-paperclip"></i>
                                         </button>
@@ -605,7 +605,7 @@ if (isset($_GET['pesquisa']) && !empty(trim($_GET['pesquisa']))) {
                                         </button>
 
                                         <button class="btn btn-sm btn-outline-dark me-1" 
-                                                onclick="confirmToggle(<?= $aluno['id'] ?>, '<?= htmlspecialchars($aluno['nome'], ENT_QUOTES) ?>', '<?= $aluno['status'] ?>')"
+                                                onclick="confirmToggle(<?= $aluno['id'] ?>, <?= js_attr($aluno['nome']) ?>, <?= js_attr($aluno['status']) ?>)"
                                                 title="<?= $aluno['status'] == 'ativo' ? 'Desativar' : 'Ativar' ?>">
                                             <?php if ($aluno['status'] == 'ativo'): ?>
                                                 <i class="fas fa-user-slash"></i>
@@ -615,7 +615,7 @@ if (isset($_GET['pesquisa']) && !empty(trim($_GET['pesquisa']))) {
                                         </button>
 
                                         <button class="btn btn-sm btn-outline-danger" 
-                                                onclick="confirmRemove(<?= $aluno['id'] ?>, '<?= htmlspecialchars($aluno['nome'], ENT_QUOTES) ?>')"
+                                                onclick="confirmRemove(<?= $aluno['id'] ?>, <?= js_attr($aluno['nome']) ?>)"
                                                 title="Remover">
                                             <i class="fas fa-trash-alt"></i>
                                         </button>
@@ -788,6 +788,11 @@ if (isset($_GET['pesquisa']) && !empty(trim($_GET['pesquisa']))) {
         myModal.show();
     }
 
+    // Escapa texto antes de inserir com innerHTML (nome do arquivo vem do upload)
+    function escapeHtmlAnexo(texto) {
+        return String(texto ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
     function openAnexosModal(userId, userName) {
         document.getElementById('modalAnexosTitle').innerText = `Anexos: ${userName}`;
         document.getElementById('usuario_id_anexo').value = userId;
@@ -806,12 +811,12 @@ if (isset($_GET['pesquisa']) && !empty(trim($_GET['pesquisa']))) {
                         html += `
                             <li class="list-group-item d-flex justify-content-between align-items-center py-2">
                                 <div class="text-truncate me-2">
-                                    <a href="baixar_anexo?id=${anexo.id}" target="_blank" class="text-decoration-none">
-                                        <i class="fas fa-file-alt text-primary me-2"></i><strong>${anexo.nome_arquivo}</strong>
+                                    <a href="baixar_anexo?id=${Number(anexo.id) || 0}" target="_blank" class="text-decoration-none">
+                                        <i class="fas fa-file-alt text-primary me-2"></i><strong>${escapeHtmlAnexo(anexo.nome_arquivo)}</strong>
                                     </a>
-                                    <br><small class="text-muted" style="font-size: 0.7rem;">Adicionado em: ${anexo.data_upload}</small>
+                                    <br><small class="text-muted" style="font-size: 0.7rem;">Adicionado em: ${escapeHtmlAnexo(anexo.data_upload)}</small>
                                 </div>
-                                <button type="button" class="btn btn-sm btn-outline-danger" onclick="excluirAnexo(${anexo.id})" title="Excluir">
+                                <button type="button" class="btn btn-sm btn-outline-danger" onclick="excluirAnexo(${Number(anexo.id) || 0})" title="Excluir">
                                     <i class="fas fa-trash"></i>
                                 </button>
                             </li>
