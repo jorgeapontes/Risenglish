@@ -15,7 +15,7 @@ $titulo = $_GET['titulo'] ?? 'Material de Aula';
 <head>
     <meta charset="UTF-8">
     <title><?= htmlspecialchars($titulo) ?> - Risenglish</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.4.120/pdf.min.js"></script>
     <link rel="stylesheet" href="../../css/aluno/visualizar_pdf.css?v=<?= @filemtime(__DIR__ . '/../../css/aluno/visualizar_pdf.css') ?>">
 </head>
