@@ -134,30 +134,38 @@ if ($anotacao_id) {
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['salvar_anotacao'])) {
     $conteudo = trim($_POST['conteudo_anotacao'] ?? '');
     if ($conteudo !== '') {
-        // garantir thread
-        if ($anotacao_existente) {
-            $thread_id = $anotacao_id;
-        } else {
-            $sql_create_thread = "INSERT INTO anotacoes_aula (aula_id, aluno_id, conteudo) VALUES (:aula_id, :aluno_id, '')";
-            $stmt_ct = $pdo->prepare($sql_create_thread);
-            $stmt_ct->execute([':aula_id' => $aula_id, ':aluno_id' => $aluno_id]);
-            $thread_id = $pdo->lastInsertId();
+        // Thread, item e atualização da thread são gravados juntos (tudo ou nada)
+        $pdo->beginTransaction();
+        try {
+            // garantir thread
+            if ($anotacao_existente) {
+                $thread_id = $anotacao_id;
+            } else {
+                $sql_create_thread = "INSERT INTO anotacoes_aula (aula_id, aluno_id, conteudo) VALUES (:aula_id, :aluno_id, '')";
+                $stmt_ct = $pdo->prepare($sql_create_thread);
+                $stmt_ct->execute([':aula_id' => $aula_id, ':aluno_id' => $aluno_id]);
+                $thread_id = $pdo->lastInsertId();
+            }
+
+            // inserir novo item de aluno
+            $sql_item = "INSERT INTO anotacoes_itens (anotacao_id, autor, conteudo) VALUES (:anotacao_id, 'aluno', :conteudo)";
+            $stmt_item = $pdo->prepare($sql_item);
+            $stmt_item->execute([':anotacao_id' => $thread_id, ':conteudo' => $conteudo]);
+
+            // marcar thread como não visto e atualizar timestamp
+            $sql_update_thread = "UPDATE anotacoes_aula SET visto = 0, data_visto = NULL, data_atualizacao = NOW() WHERE id = :id";
+            $stmt_up = $pdo->prepare($sql_update_thread);
+            $stmt_up->execute([':id' => $thread_id]);
+            $pdo->commit();
+        } catch (Exception $e) {
+            $pdo->rollBack();
+            throw $e;
         }
 
-        // inserir novo item de aluno
-        $sql_item = "INSERT INTO anotacoes_itens (anotacao_id, autor, conteudo) VALUES (:anotacao_id, 'aluno', :conteudo)";
-        $stmt_item = $pdo->prepare($sql_item);
-        $stmt_item->execute([':anotacao_id' => $thread_id, ':conteudo' => $conteudo]);
-
-        // marcar thread como não visto e atualizar timestamp
-        $sql_update_thread = "UPDATE anotacoes_aula SET visto = 0, data_visto = NULL, data_atualizacao = NOW() WHERE id = :id";
-        $stmt_up = $pdo->prepare($sql_update_thread);
-        $stmt_up->execute([':id' => $thread_id]);
-
-        // Notificar o professor
+        // Notificar o professor (falha no e-mail só vai para o log; a anotação já está salva)
         if (!empty($aula['email_professor'])) {
             $assunto = "Aluno {$aluno_nome} salvou uma nova anotação na aula: {$aula['titulo_aula']}";
-            $excerpt = substr(strip_tags($conteudo), 0, 300);
+            $excerpt = mb_substr(strip_tags($conteudo), 0, 300);
             $scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
             $host = $_SERVER['HTTP_HOST'] ?? 'localhost';
             $link = $scheme . '://' . $host . '/Risenglish/p/professor/detalhes_aula.php?id=' . $aula_id;

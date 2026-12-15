@@ -24,7 +24,7 @@ $dbName = getenv('DB_NAME') ?: 'risenglish';
 
 // Conexão PDO
 try {
-    $pdo = new PDO("mysql:host={$dbHost};dbname={$dbName};charset=utf8", $dbUser, $dbPass);
+    $pdo = new PDO("mysql:host={$dbHost};dbname={$dbName};charset=utf8mb4", $dbUser, $dbPass);
     $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
     // echo "Conexão estabelecida com sucesso!"; // **Remova esta linha após o teste!**
 } catch (PDOException $e) {

@@ -88,8 +88,8 @@ $total_notificacoes_nao_lidas = $stmt_notif->fetch(PDO::FETCH_ASSOC)['total'];
                         $icone = 'fa-globe'; // Ícone padrão
                         $categoria = 'Ferramenta';
                         
-                        $titulo_lower = strtolower($recurso['titulo']);
-                        $descricao_lower = strtolower($recurso['descricao']);
+                        $titulo_lower = mb_strtolower($recurso['titulo']);
+                        $descricao_lower = mb_strtolower($recurso['descricao'] ?? '');
                     ?>
                     <div class="col-md-6 col-lg-4 mb-4">
                         <div class="card card-recurso">

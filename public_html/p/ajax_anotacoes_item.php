@@ -73,6 +73,9 @@ try {
             $thread = $stmt->fetch(PDO::FETCH_ASSOC);
         }
 
+        // Thread, item e atualização da thread são gravados juntos (tudo ou nada)
+        $pdo->beginTransaction();
+
         if (!$thread) {
             // criar thread
             $sql_ct = "INSERT INTO anotacoes_aula (aula_id, aluno_id, conteudo) VALUES (:aula_id, :aluno_id, '')";
@@ -94,61 +97,68 @@ try {
         $stmt_up = $pdo->prepare($sql_update_thread);
         $stmt_up->execute([':id' => $thread_id]);
 
-       // ===== CRIAR NOTIFICAÇÃO PARA O PROFESSOR =====
-if ($user_tipo === 'aluno') {
-    $excerpt = substr(strip_tags($conteudo), 0, 100) . (strlen($conteudo) > 100 ? '...' : '');
-    
-    $sql_notificacao = "INSERT INTO notificacoes 
-                        (usuario_id, tipo, titulo, mensagem, link, icone, cor, aula_id) 
-                        VALUES 
-                        (:professor_id, 'anotacao_aluno', :titulo, :mensagem, :link, 'fas fa-pen', '#28a745', :aula_id)";
-    
-    // Link direto para a página da aula com a anotação em destaque
-    // CORREÇÃO: Removido /Risenglish/ do início, pois o caminho já é relativo
-    $link_notificacao = "detalhes_aula.php?id=" . $aula_id . "#anotacoes";
-    
-    $titulo_notif = "Nova anotação de " . htmlspecialchars($user_nome);
-    $mensagem_notif = "O aluno " . htmlspecialchars($user_nome) . " adicionou uma anotação na aula \"" . 
-                      htmlspecialchars($titulo_aula) . "\" (Turma: " . htmlspecialchars($nome_turma) . ").\n\n" .
-                      "Trecho: \"" . $excerpt . "\"";
-    
-    $stmt_notif = $pdo->prepare($sql_notificacao);
-    $stmt_notif->execute([
-        ':professor_id' => $professor_id,
-        ':titulo' => $titulo_notif,
-        ':mensagem' => $mensagem_notif,
-        ':link' => $link_notificacao
-    ,
-        ':aula_id' => $aula_id
-    ]);
-}
+        $pdo->commit();
 
-// Se for professor comentando, notificar o aluno
-if ($user_tipo === 'professor' && isset($aluno_id)) {
-    $excerpt = substr(strip_tags($conteudo), 0, 100) . (strlen($conteudo) > 100 ? '...' : '');
+        // Trecho da anotação para a notificação (mb_substr: não corta um caractere acentuado ao meio)
+        $texto_puro = strip_tags($conteudo);
+        $excerpt = mb_substr($texto_puro, 0, 100) . (mb_strlen($texto_puro) > 100 ? '...' : '');
 
-    $sql_notificacao = "INSERT INTO notificacoes 
-                        (usuario_id, tipo, titulo, mensagem, link, icone, cor, aula_id) 
-                        VALUES 
-                        (:aluno_id, 'comentario_professor', :titulo, :mensagem, :link, 'fas fa-chalkboard-teacher', '#007bff', :aula_id)";
+        // A anotação já está salva: se a notificação falhar, só registra o erro.
+        // (Antes o erro aparecia para o aluno e, ao tentar de novo, a anotação ficava duplicada.)
+        try {
+            // ===== CRIAR NOTIFICAÇÃO PARA O PROFESSOR =====
+            if ($user_tipo === 'aluno') {
+                $sql_notificacao = "INSERT INTO notificacoes 
+                                    (usuario_id, tipo, titulo, mensagem, link, icone, cor, aula_id) 
+                                    VALUES 
+                                    (:professor_id, 'anotacao_aluno', :titulo, :mensagem, :link, 'fas fa-pen', '#28a745', :aula_id)";
 
-    // Link direto para a página da aula com a anotação em destaque
-    $link_notificacao = "detalhes_aula.php?id=" . $aula_id . "#anotacoes";
+                // Link direto para a página da aula com a anotação em destaque
+                // CORREÇÃO: Removido /Risenglish/ do início, pois o caminho já é relativo
+                $link_notificacao = "detalhes_aula.php?id=" . $aula_id . "#anotacoes";
 
-    $titulo_notif = "Professor respondeu sua anotação";
-    $mensagem_notif = "O professor " . htmlspecialchars($user_nome) . " respondeu à sua anotação na aula \"" . 
-                      htmlspecialchars($titulo_aula) . "\".\n\n" .
-                      "Resposta: \"" . $excerpt . "\"";
+                $titulo_notif = "Nova anotação de " . htmlspecialchars($user_nome);
+                $mensagem_notif = "O aluno " . htmlspecialchars($user_nome) . " adicionou uma anotação na aula \"" . 
+                                  htmlspecialchars($titulo_aula) . "\" (Turma: " . htmlspecialchars($nome_turma) . ").\n\n" .
+                                  "Trecho: \"" . $excerpt . "\"";
 
-    $stmt_notif = $pdo->prepare($sql_notificacao);
-    $stmt_notif->execute([
-        ':aluno_id' => $aluno_id,
-        ':titulo' => $titulo_notif,
-        ':mensagem' => $mensagem_notif,
-        ':link' => $link_notificacao,
-        ':aula_id' => $aula_id
-    ]);
-}
+                $stmt_notif = $pdo->prepare($sql_notificacao);
+                $stmt_notif->execute([
+                    ':professor_id' => $professor_id,
+                    ':titulo' => $titulo_notif,
+                    ':mensagem' => $mensagem_notif,
+                    ':link' => $link_notificacao,
+                    ':aula_id' => $aula_id
+                ]);
+            }
+
+            // Se for professor comentando, notificar o aluno
+            if ($user_tipo === 'professor' && isset($aluno_id)) {
+                $sql_notificacao = "INSERT INTO notificacoes 
+                                    (usuario_id, tipo, titulo, mensagem, link, icone, cor, aula_id) 
+                                    VALUES 
+                                    (:aluno_id, 'comentario_professor', :titulo, :mensagem, :link, 'fas fa-chalkboard-teacher', '#007bff', :aula_id)";
+
+                // Link direto para a página da aula com a anotação em destaque
+                $link_notificacao = "detalhes_aula.php?id=" . $aula_id . "#anotacoes";
+
+                $titulo_notif = "Professor respondeu sua anotação";
+                $mensagem_notif = "O professor " . htmlspecialchars($user_nome) . " respondeu à sua anotação na aula \"" . 
+                                  htmlspecialchars($titulo_aula) . "\".\n\n" .
+                                  "Resposta: \"" . $excerpt . "\"";
+
+                $stmt_notif = $pdo->prepare($sql_notificacao);
+                $stmt_notif->execute([
+                    ':aluno_id' => $aluno_id,
+                    ':titulo' => $titulo_notif,
+                    ':mensagem' => $mensagem_notif,
+                    ':link' => $link_notificacao,
+                    ':aula_id' => $aula_id
+                ]);
+            }
+        } catch (Exception $e) {
+            error_log('ajax_anotacoes_item: falha ao criar notificação da aula ' . $aula_id . ': ' . $e->getMessage());
+        }
 
         // retornar dados do item
         $sql_sel = "SELECT id, autor, conteudo, data_criacao FROM anotacoes_itens WHERE id = :id";
@@ -220,6 +230,9 @@ if ($user_tipo === 'professor' && isset($aluno_id)) {
 
     echo json_encode(['success' => false, 'error' => 'Ação inválida']);
 } catch (Exception $e) {
+    if ($pdo->inTransaction()) {
+        $pdo->rollBack();
+    }
     echo json_encode(['success' => false, 'error' => $e->getMessage()]);
 }
 ?>

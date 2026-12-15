@@ -242,7 +242,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && !$ip_bloqueado) {
                         $stmtLog = $pdo->prepare($sqlLog);
                         $stmtLog->bindParam(':id', $usuario['id']);
                         $stmtLog->bindValue(':ip', obfuscateIP($ip_usuario));
-                        $stmtLog->bindValue(':user_agent', substr($_SERVER['HTTP_USER_AGENT'] ?? '', 0, 255));
+                        $stmtLog->bindValue(':user_agent', mb_substr($_SERVER['HTTP_USER_AGENT'] ?? '', 0, 255));
                         $stmtLog->execute();
 
                         switch ($_SESSION['user_tipo']) {
@@ -283,7 +283,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && !$ip_bloqueado) {
                     $stmtLogFalha = $pdo->prepare($sqlLogFalha);
                     $stmtLogFalha->bindParam(':id', $usuario['id']);
                     $stmtLogFalha->bindValue(':ip', obfuscateIP($ip_usuario));
-                    $stmtLogFalha->bindValue(':user_agent', substr($_SERVER['HTTP_USER_AGENT'] ?? '', 0, 255));
+                    $stmtLogFalha->bindValue(':user_agent', mb_substr($_SERVER['HTTP_USER_AGENT'] ?? '', 0, 255));
                     $stmtLogFalha->execute();
 
                     registerFailedAttemptIP($pdo, $ip_usuario, $MAX_TENTATIVAS_IP, $TEMPO_BLOQUEIO_IP_MINUTOS);

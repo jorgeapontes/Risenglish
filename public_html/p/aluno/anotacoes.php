@@ -121,10 +121,10 @@ function formatarData($data) {
 
 // Função para resumir texto
 function resumirTexto($texto, $limite = 150) {
-    if (strlen($texto) <= $limite) {
+    if (mb_strlen($texto) <= $limite) {
         return $texto;
     }
-    return substr($texto, 0, $limite) . '...';
+    return mb_substr($texto, 0, $limite) . '...';
 }
 
 // ===== BUSCAR NOTIFICAÇÕES NÃO LIDAS =====
@@ -222,7 +222,7 @@ $total_notificacoes_nao_lidas = $stmt_notif->fetch(PDO::FETCH_ASSOC)['total'];
                                         placeholder="Escreva suas anotações aqui..."
                                     ><?= htmlspecialchars($anotacao_edit ? $anotacao_edit['conteudo'] : $conteudo) ?></textarea>
                                     <div class="contador-caracteres">
-                                        Caracteres: <span id="contador_conteudo"><?= strlen($anotacao_edit ? $anotacao_edit['conteudo'] : $conteudo) ?></span>
+                                        Caracteres: <span id="contador_conteudo"><?= mb_strlen($anotacao_edit ? $anotacao_edit['conteudo'] : $conteudo) ?></span>
                                     </div>
                                 </div>
                                 

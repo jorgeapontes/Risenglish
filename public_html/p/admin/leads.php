@@ -251,8 +251,8 @@ function getOrigemIcone($origem) {
                             </div>
                             <?php if ($lead['observacoes']): ?>
                             <div class="lead-observacoes">
-                                <i class="fas fa-sticky-note me-1"></i> <?php echo nl2br(htmlspecialchars(substr($lead['observacoes'], 0, 80))); ?>
-                                <?php if (strlen($lead['observacoes']) > 80): ?>...<?php endif; ?>
+                                <i class="fas fa-sticky-note me-1"></i> <?php echo nl2br(htmlspecialchars(mb_substr($lead['observacoes'], 0, 80))); ?>
+                                <?php if (mb_strlen($lead['observacoes']) > 80): ?>...<?php endif; ?>
                             </div>
                             <?php endif; ?>
                             <div class="data-criacao">
