@@ -21,9 +21,22 @@ function getRealIP() {
 }
 
 $ip_atual = getRealIP();
-$user_agent_atual = $_SERVER['HTTP_USER_AGENT'];
+$user_agent_atual = $_SERVER['HTTP_USER_AGENT'] ?? '';
 
-if ($_SESSION['user_agent'] !== $user_agent_atual) {
+// Compara o user agent sem os números de versão: continua pegando um cookie usado em
+// outro navegador/sistema, mas não derruba o usuário quando o navegador se atualiza
+// (Chrome 120 -> 121) com a aba aberta.
+if (!function_exists('user_agent_sem_versao')) {
+    function user_agent_sem_versao(string $ua): string
+    {
+        return preg_replace('/\d+(?:[._]\d+)*/', '', $ua);
+    }
+}
+
+if (!isset($_SESSION['user_agent'])) {
+    // Sessão aberta antes desta verificação existir: só grava, sem derrubar o usuário
+    $_SESSION['user_agent'] = $user_agent_atual;
+} elseif (user_agent_sem_versao((string) $_SESSION['user_agent']) !== user_agent_sem_versao($user_agent_atual)) {
     // Possível sequestro de sessão
     session_unset();
     session_destroy();

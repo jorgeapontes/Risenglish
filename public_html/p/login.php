@@ -235,7 +235,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && !$ip_bloqueado) {
                         $_SESSION['user_nome']  = $usuario['nome'];
                         $_SESSION['user_tipo']  = $usuario['tipo_usuario'];
                         $_SESSION['user_ip']    = $ip_usuario;
-                        $_SESSION['user_agent'] = $_SERVER['HTTP_USER_AGENT'];
+                        $_SESSION['user_agent'] = $_SERVER['HTTP_USER_AGENT'] ?? '';
                         $_SESSION['login_time'] = time();
 
                         $sqlLog = "INSERT INTO logs_acesso (usuario_id, ip, user_agent, tipo_evento, data_acesso) VALUES (:id, :ip, :user_agent, 'login_sucesso', CONVERT_TZ(NOW(), '+00:00', '-03:00'))";
