@@ -84,3 +84,13 @@ if (!function_exists('href_notificacao')) {
         return $link;
     }
 }
+
+if (!function_exists('professor_dono_da_aula')) {
+    /** true se a aula existe e pertence ao professor informado. */
+    function professor_dono_da_aula(PDO $pdo, int $aula_id, int $professor_id): bool
+    {
+        $stmt = $pdo->prepare("SELECT COUNT(*) FROM aulas WHERE id = :aula_id AND professor_id = :professor_id");
+        $stmt->execute([':aula_id' => $aula_id, ':professor_id' => $professor_id]);
+        return (int) $stmt->fetchColumn() > 0;
+    }
+}
