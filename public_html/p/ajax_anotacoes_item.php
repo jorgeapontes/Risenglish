@@ -13,6 +13,14 @@ if (!$user_id) {
     exit;
 }
 
+// Só aluno e professor usam as anotações (o admin só visualiza a aula, sem editar).
+// Antes, qualquer outro perfil caía no ramo do professor e passava sem checagem em edit/delete.
+if (!in_array($user_tipo, ['aluno', 'professor'], true)) {
+    http_response_code(403);
+    echo json_encode(['success' => false, 'error' => 'Acesso negado']);
+    exit;
+}
+
 $acao = $_POST['acao'] ?? $_GET['acao'] ?? '';
 
 try {
