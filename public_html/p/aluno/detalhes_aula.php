@@ -95,23 +95,6 @@ if ($anotacao_existente) {
     $data_visto = $anotacao_existente['data_visto'] ?? null;
 }
 
-// Garantir que a tabela de itens exista (múltiplas anotações)
-$sql_check_itens = "SHOW TABLES LIKE 'anotacoes_itens'";
-$itens_exists = $pdo->query($sql_check_itens)->rowCount() > 0;
-if (!$itens_exists) {
-    $sql_create_itens = "CREATE TABLE anotacoes_itens (
-        id INT(11) NOT NULL AUTO_INCREMENT,
-        anotacao_id INT(11) NOT NULL,
-        autor VARCHAR(50) NOT NULL,
-        conteudo TEXT NOT NULL,
-        data_criacao TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-        PRIMARY KEY (id),
-        KEY anotacao_id (anotacao_id),
-        CONSTRAINT anotacoes_itens_ibfk_1 FOREIGN KEY (anotacao_id) REFERENCES anotacoes_aula (id) ON DELETE CASCADE
-    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci";
-    try { $pdo->exec($sql_create_itens); } catch (PDOException $e) {}
-}
-
 // Buscar itens existentes para exibir (se houver)
 $anotacao_itens = [];
 if ($anotacao_id) {

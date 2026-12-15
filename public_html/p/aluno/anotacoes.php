@@ -12,30 +12,7 @@ $aluno_id = $_SESSION['user_id'];
 $aluno_nome = $_SESSION['user_nome'] ?? 'Aluno';
 
 // ========== SISTEMA DE CADERNO DE ANOTAÇÕES ==========
-// Verificar se a tabela de caderno existe
-$sql_check_table = "SHOW TABLES LIKE 'caderno_anotacoes'";
-$table_exists = $pdo->query($sql_check_table)->rowCount() > 0;
-
-if (!$table_exists) {
-    // Criar tabela de caderno de anotações se não existir
-    $sql_create_table = "CREATE TABLE caderno_anotacoes (
-        id INT(11) NOT NULL AUTO_INCREMENT,
-        aluno_id INT(11) NOT NULL,
-        titulo VARCHAR(255) NOT NULL,
-        conteudo TEXT NOT NULL,
-        data_criacao TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-        data_atualizacao TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-        PRIMARY KEY (id),
-        KEY aluno_id (aluno_id),
-        CONSTRAINT caderno_anotacoes_ibfk_1 FOREIGN KEY (aluno_id) REFERENCES usuarios (id) ON DELETE CASCADE
-    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci";
-    
-    try {
-        $pdo->exec($sql_create_table);
-    } catch (PDOException $e) {
-        // Ignora erros se a tabela já existir
-    }
-}
+// A estrutura das tabelas fica em database/schema.sql (não é mais verificada a cada acesso)
 
 // Ações: salvar, editar, excluir
 $acao = $_POST['acao'] ?? '';

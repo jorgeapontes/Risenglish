@@ -63,17 +63,6 @@ $mensagem = '';
 $tipo_mensagem = '';
 $termo_pesquisa = '';
 
-// Garantir que a coluna 'nao_pagante' exista (criação automática se necessário)
-try {
-    $colCheck = $pdo->prepare("SHOW COLUMNS FROM usuarios LIKE 'nao_pagante'");
-    $colCheck->execute();
-    if ($colCheck->rowCount() === 0) {
-        $pdo->exec("ALTER TABLE usuarios ADD COLUMN nao_pagante TINYINT(1) NOT NULL DEFAULT 0");
-    }
-} catch (Exception $e) {
-    // Não interromper o fluxo se não for possível alterar a tabela aqui
-}
-
 // BUSCAR LISTA DE USUÁRIOS PARA O SELECT DE RESPONSÁVEL FINANCEIRO
 try {
     $sql_resp = "SELECT id, nome FROM usuarios WHERE tipo_usuario = 'aluno' ORDER BY nome ASC";

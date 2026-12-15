@@ -1,16 +1,7 @@
 <?php
-// Helper simples para configurações do site (armazenadas no banco)
-// Cria tabela se não existir e fornece get/set
+// Helper simples para configurações do site (armazenadas no banco): get/set
+// A tabela site_settings está em database/schema.sql (não é mais criada a cada acesso)
 require_once __DIR__ . '/conexao.php';
-
-// Cria tabela se não existe
-$pdo->exec("CREATE TABLE IF NOT EXISTS site_settings (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    setting_key VARCHAR(191) NOT NULL UNIQUE,
-    setting_value TEXT NULL,
-    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
-)
-ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;");
 
 function get_setting($key, $default = ''){
     global $pdo;
