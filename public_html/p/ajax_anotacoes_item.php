@@ -116,9 +116,10 @@ try {
                 // Link direto para a página da aula do professor (ele abre detalhes_aula?aula_id=X)
                 $link_notificacao = link_notificacao_aula('professor', (int) $aula_id, 'anotacoes');
 
-                $titulo_notif = "Nova anotação de " . htmlspecialchars($user_nome);
-                $mensagem_notif = "O aluno " . htmlspecialchars($user_nome) . " adicionou uma anotação na aula \"" . 
-                                  htmlspecialchars($titulo_aula) . "\" (Turma: " . htmlspecialchars($nome_turma) . ").\n\n" .
+                // Texto puro: o escape é feito só na exibição (antes aparecia "Let&#039;s talk")
+                $titulo_notif = "Nova anotação de " . $user_nome;
+                $mensagem_notif = "O aluno " . $user_nome . " adicionou uma anotação na aula \"" . 
+                                  $titulo_aula . "\" (Turma: " . $nome_turma . ").\n\n" .
                                   "Trecho: \"" . $excerpt . "\"";
 
                 $stmt_notif = $pdo->prepare($sql_notificacao);
@@ -142,8 +143,8 @@ try {
                 $link_notificacao = link_notificacao_aula('aluno', (int) $aula_id, 'anotacoes');
 
                 $titulo_notif = "Professor respondeu sua anotação";
-                $mensagem_notif = "O professor " . htmlspecialchars($user_nome) . " respondeu à sua anotação na aula \"" . 
-                                  htmlspecialchars($titulo_aula) . "\".\n\n" .
+                $mensagem_notif = "O professor " . $user_nome . " respondeu à sua anotação na aula \"" . 
+                                  $titulo_aula . "\".\n\n" .
                                   "Resposta: \"" . $excerpt . "\"";
 
                 $stmt_notif = $pdo->prepare($sql_notificacao);
