@@ -44,6 +44,7 @@ const AUDITORIA_ACOES = [
         'senha_alterada'       => 'Senha alterada',
         'senha_redefinida'     => 'Senha redefinida (esqueci a senha)',
         'reset_solicitado'     => 'Redefinição de senha solicitada',
+        'reset_email_falhou'   => 'E-mail de redefinição não enviado',
         'conta_bloqueada'      => 'Conta bloqueada por tentativas',
         'acesso_negado'        => 'Acesso negado',
         'backup_baixado'       => 'Backup baixado',

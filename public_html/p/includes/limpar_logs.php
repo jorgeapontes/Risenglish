@@ -6,6 +6,7 @@
  * O que faz:
  *   1. logs_acesso: apaga registros com mais de 90 dias
  *   2. tentativas_ip: apaga bloqueios/janelas de tentativa expirados há mais de 1 dia
+ *      reset_solicitacoes: apaga pedidos de "esqueci a senha" com mais de 1 dia
  *   3. notificacoes: apaga as lidas com mais de 90 dias e as de usuários que não existem mais
  *   4. usuarios: limpa tokens de "esqueci a senha" vencidos
  *   5. logs_auditoria e cron_execucoes: apaga registros com mais de 1 ano
@@ -123,6 +124,9 @@ try {
         "DELETE FROM tentativas_ip WHERE bloqueado_ate IS NULL OR bloqueado_ate < ?",
         [date('Y-m-d H:i:s', strtotime('-1 day'))]
     );
+
+    // 2b. Pedidos de "esqueci a senha" (usados só para o limite de pedidos) com mais de 1 dia
+    $resumo['reset_solicitacoes'] = apagar_em_lotes($pdo, "DELETE FROM reset_solicitacoes WHERE data_hora < NOW() - INTERVAL 1 DAY");
 
     // 3. Notificações lidas há mais de 90 dias e notificações de usuários removidos
     $resumo['notificacoes_lidas'] = apagar_em_lotes(
