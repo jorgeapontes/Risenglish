@@ -1,18 +1,7 @@
 <?php
-// Configurações de sessão antes de iniciar a sessão
-$tempo_sessao = 1800;
-ini_set('session.gc_maxlifetime', $tempo_sessao);
-session_set_cookie_params([
-    'lifetime' => $tempo_sessao,
-    'path' => '/',
-    'domain' => $_SERVER['HTTP_HOST'] ?? '',
-    'secure' => (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || (!empty($_SERVER['SERVER_PORT']) && (int)$_SERVER['SERVER_PORT'] === 443),
-    'httponly' => true,
-    'samesite' => 'Strict'
-]);
-
-// Inicia a sessão para controle do usuário
-session_start();
+// Inicia a sessão (configuração do cookie centralizada em includes/sessao.php)
+require_once __DIR__ . '/includes/sessao.php';
+iniciar_sessao();
 
 // =============================================
 // SE O USUÁRIO JÁ ESTIVER LOGADO, REDIRECIONA

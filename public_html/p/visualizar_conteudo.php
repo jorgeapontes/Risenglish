@@ -1,5 +1,6 @@
 <?php
-session_start();
+require_once __DIR__ . '/includes/sessao.php';
+iniciar_sessao();
 
 require_once 'includes/conexao.php'; 
 

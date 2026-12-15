@@ -1,13 +1,7 @@
 <?php
-// Mesma configuração de cookie de sessão usada no login.php
-session_set_cookie_params([
-    'path' => '/',
-    'domain' => $_SERVER['HTTP_HOST'] ?? '',
-    'secure' => (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || (!empty($_SERVER['SERVER_PORT']) && (int)$_SERVER['SERVER_PORT'] === 443),
-    'httponly' => true,
-    'samesite' => 'Strict'
-]);
-session_start();
+// Mesma configuração de cookie de sessão do resto do site
+require_once __DIR__ . '/includes/sessao.php';
+iniciar_sessao();
 
 // Inclui os arquivos necessários
 include_once 'includes/conexao.php';
