@@ -17,6 +17,57 @@ const UPLOAD_LIMITE_IMAGEM = 10 * 1024 * 1024;
 const UPLOAD_LIMITE_OUTROS = 50 * 1024 * 1024; // Word, Excel e outros documentos
 const UPLOAD_IMAGEM_LADO_MAX = 2000;
 
+/** Tipos aceitos nos materiais dos professores e a extensão gravada para cada um. */
+const UPLOAD_MIME_EXTENSAO = [
+    'application/pdf' => 'pdf',
+    'image/jpeg' => 'jpg',
+    'image/png' => 'png',
+    'image/gif' => 'gif',
+];
+
+/**
+ * Extensão do arquivo a partir do tipo real (MIME lido do conteúdo), nunca do nome enviado:
+ * um GIF com código PHP chamado "x.php" seria aceito pelo MIME e gravado como .php.
+ * Devolve null se o tipo não é aceito.
+ */
+function upload_extensao_por_mime(string $mime): ?string
+{
+    return UPLOAD_MIME_EXTENSAO[$mime] ?? null;
+}
+
+/**
+ * Garante um .htaccess que bloqueia o acesso direto pela URL a uma pasta de uploads.
+ * Os arquivos continuam acessíveis pelo PHP (visualizar_conteudo, download, baixar_anexo),
+ * que lê o disco e confere permissão. Se já existe um .htaccess, ele NÃO é sobrescrito.
+ */
+function upload_proteger_pasta(string $dir): void
+{
+    if (!is_dir($dir)) {
+        @mkdir($dir, 0755, true);
+    }
+    $htaccess = rtrim($dir, '/\\') . '/.htaccess';
+    if (is_dir($dir) && !is_file($htaccess)) {
+        @file_put_contents($htaccess, "# Bloqueia acesso direto aos arquivos desta pasta.\n"
+            . "# Eles só são entregues pelo PHP, que confere a permissão de quem pede.\n"
+            . "<IfModule mod_authz_core.c>\n"
+            . "    Require all denied\n"
+            . "</IfModule>\n"
+            . "<IfModule !mod_authz_core.c>\n"
+            . "    Order allow,deny\n"
+            . "    Deny from all\n"
+            . "</IfModule>\n");
+    }
+}
+
+/** Protege p/uploads e as subpastas de materiais e anexos (chamado antes de cada upload). */
+function upload_proteger_pastas_privadas(): void
+{
+    $base = dirname(__DIR__) . '/uploads';
+    upload_proteger_pasta($base);
+    upload_proteger_pasta($base . '/conteudos');
+    upload_proteger_pasta($base . '/anexos_usuarios');
+}
+
 /** Limite em bytes para a extensão do arquivo. */
 function upload_limite_bytes(string $extensao): int
 {

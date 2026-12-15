@@ -264,9 +264,8 @@ elseif ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST['acao']) && $_POST[
 
     if (isset($arquivos['name']) && is_array($arquivos['name']) && !empty($arquivos['name'][0])) {
         $dir = '../uploads/anexos_usuarios/';
-        if (!is_dir($dir)) {
-            mkdir($dir, 0755, true); // permissão corrigida de 0777 para 0755
-        }
+        // Cria a pasta (se preciso) e garante o .htaccess que bloqueia acesso direto
+        upload_proteger_pastas_privadas();
 
         foreach ($arquivos['name'] as $key => $nome_original) {
             if ($arquivos['error'][$key] === UPLOAD_ERR_OK) {

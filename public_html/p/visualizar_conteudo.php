@@ -102,10 +102,13 @@ if ($base_uploads === false || strpos($caminho_real, $base_uploads . DIRECTORY_S
 $caminho_completo = $caminho_real;
 
 // 5. Envio dos Headers para visualização INLINE
-$mime_type = $conteudo['tipo_arquivo'];
+// Só envia tipos conhecidos; qualquer outro valor gravado no banco vira download genérico
+$tipos_permitidos = ['application/pdf', 'image/jpeg', 'image/png', 'image/gif'];
+$mime_type = in_array($conteudo['tipo_arquivo'], $tipos_permitidos, true) ? $conteudo['tipo_arquivo'] : 'application/octet-stream';
 $nome_arquivo = basename($caminho_completo);
 
 header('Content-Type: ' . $mime_type);
+header('X-Content-Type-Options: nosniff');
 header('Content-Disposition: inline; filename="' . $nome_arquivo . '"');
 header('Content-Length: ' . filesize($caminho_completo));
 

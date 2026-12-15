@@ -103,19 +103,17 @@ if ($tema_id > 0 && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['acao'
 
         if ($is_file_upload) {
             $upload_dir = '../uploads/conteudos/';
-            if (!is_dir($upload_dir)) {
-                mkdir($upload_dir, 0777, true);
-            }
+            // Cria a pasta (se preciso) e garante o .htaccess que bloqueia acesso direto
+            upload_proteger_pastas_privadas();
 
             $nome_arquivo_original = basename($_FILES['arquivo']['name']);
-            $extensao = strtolower(pathinfo($nome_arquivo_original, PATHINFO_EXTENSION));
+            $uploaded_mime_type = mime_content_type($_FILES['arquivo']['tmp_name']);
+            // A extensão vem do tipo real do arquivo, não do nome enviado
+            $extensao = upload_extensao_por_mime((string) $uploaded_mime_type);
             $novo_nome = time() . '_' . uniqid() . '.' . $extensao;
             $caminho_destino = $upload_dir . $novo_nome;
 
-            $allowed_mime_types = ['application/pdf', 'image/jpeg', 'image/png', 'image/gif'];
-            $uploaded_mime_type = mime_content_type($_FILES['arquivo']['tmp_name']);
-
-            if (!in_array($uploaded_mime_type, $allowed_mime_types)) {
+            if ($extensao === null) {
                 $_SESSION['mensagem'] = "Tipo de arquivo não permitido. Apenas PDF e Imagens (JPG, PNG, GIF).";
                 $_SESSION['sucesso'] = false;
                 header("Location: gerenciar_arquivos_tema?tema_id=" . $tema_id);
@@ -123,7 +121,7 @@ if ($tema_id > 0 && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['acao'
             }
 
             // Limite de tamanho por tipo (PDF 40 MB, imagem 10 MB)
-            if ($erro_tamanho = upload_erro_tamanho($nome_arquivo_original, (int) $_FILES['arquivo']['size'])) {
+            if ($erro_tamanho = upload_erro_tamanho(pathinfo($nome_arquivo_original, PATHINFO_FILENAME) . '.' . $extensao, (int) $_FILES['arquivo']['size'])) {
                 $_SESSION['mensagem'] = htmlspecialchars($erro_tamanho);
                 $_SESSION['sucesso'] = false;
                 header("Location: gerenciar_arquivos_tema?tema_id=" . $tema_id);
