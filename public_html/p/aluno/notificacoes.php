@@ -22,7 +22,7 @@ if (isset($_POST['marcar_todas'])) {
 }
 
 // Buscar todas as notificações do usuário
-$sql = "SELECT id, tipo, titulo, mensagem, link, icone, cor, lida, data_criacao, data_leitura 
+$sql = "SELECT id, tipo, titulo, mensagem, link, aula_id, icone, cor, lida, data_criacao, data_leitura 
         FROM notificacoes 
         WHERE usuario_id = :user_id 
         ORDER BY data_criacao DESC";
@@ -116,34 +116,8 @@ $base_dir = ($user_tipo === 'professor') ? 'professor' : 'aluno';
                         
                         <?php foreach ($notificacoes_grupo as $notif): 
                             $data = new DateTime($notif['data_criacao']);
-                            // Montar href de forma segura e consistente para o aluno
-                            $href = '';
-                            $aluno_root = '/p/aluno/';
-                            // Preferir campo aula_id (quando presente na tabela)
-                            if (!empty($notif['aula_id'])) {
-                                $href = $aluno_root . 'detalhes_aula?id=' . intval($notif['aula_id']);
-                            } else {
-                                $link_raw = $notif['link'] ?? '';
-                                // Tentar extrair id do query string (id ou aula_id)
-                                if (preg_match('/[?&](?:id|aula_id)=(\d+)/', $link_raw, $m)) {
-                                    $href = $aluno_root . 'detalhes_aula?id=' . intval($m[1]);
-                                } else {
-                                    // Se já é um link absoluto completo, manter
-                                    if (preg_match('#^https?://#', $link_raw)) {
-                                        $href = $link_raw;
-                                    } elseif (strpos($link_raw, '/') === 0) {
-                                        // Caminho absoluto no servidor: garantir prefixo /Risenglish
-                                        if (strpos($link_raw, '/Risenglish/') === 0) {
-                                            $href = $link_raw;
-                                        } else {
-                                            $href = '/Risenglish' . $link_raw;
-                                        }
-                                    } else {
-                                        // Relativo: prefixar com a pasta do aluno
-                                        $href = $aluno_root . ltrim($link_raw, './');
-                                    }
-                                }
-                            }
+                            // Link da notificação (aceita também os links antigos gravados no banco)
+                            $href = href_notificacao('aluno', $notif);
                         ?>
                             <a href="<?= htmlspecialchars($href) ?>" 
    class="notificacao-card card <?= $notif['lida'] ? 'lida' : 'nao-lida' ?>"

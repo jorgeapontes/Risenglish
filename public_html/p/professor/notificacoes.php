@@ -22,7 +22,7 @@ if (isset($_POST['marcar_todas'])) {
 }
 
 // Buscar todas as notificações do usuário
-$sql = "SELECT id, tipo, titulo, mensagem, link, icone, cor, lida, data_criacao, data_leitura 
+$sql = "SELECT id, tipo, titulo, mensagem, link, aula_id, icone, cor, lida, data_criacao, data_leitura 
         FROM notificacoes 
         WHERE usuario_id = :user_id 
         ORDER BY data_criacao DESC";
@@ -113,26 +113,8 @@ $base_dir = ($user_tipo === 'professor') ? 'professor' : 'aluno';
                         
                         <?php foreach ($notificacoes_grupo as $notif): 
                             $data = new DateTime($notif['data_criacao']);
-                            // Montar href de forma segura e consistente
-                            $href = '';
-                            // Preferir campo aula_id (quando presente na tabela)
-                            if (!empty($notif['aula_id'])) {
-                                $href = '/p/professor/detalhes_aula?aula_id=' . intval($notif['aula_id']);
-                            } else {
-                                $link_raw = $notif['link'] ?? '';
-                                // Tentar extrair id do query string
-                                if (preg_match('/[?&](?:id|aula_id)=(\d+)/', $link_raw, $m)) {
-                                    $href = '/p/professor/detalhes_aula?aula_id=' . intval($m[1]);
-                                } else {
-                                    // Se já é absoluto, manter
-                                    if (strpos($link_raw, '/') === 0 || preg_match('#^https?://#', $link_raw)) {
-                                        $href = $link_raw;
-                                    } else {
-                                        // Relativo: prefixar com a pasta do professor
-                                        $href = '/p/professor/' . ltrim($link_raw, './');
-                                    }
-                                }
-                            }
+                            // Link da notificação (aceita também os links antigos gravados no banco)
+                            $href = href_notificacao('professor', $notif);
                         ?>
                             <a href="<?= htmlspecialchars($href) ?>" 
    class="notificacao-card card <?= $notif['lida'] ? 'lida' : 'nao-lida' ?>"

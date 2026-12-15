@@ -32,3 +32,55 @@ if (!function_exists('js_attr')) {
         return htmlspecialchars(js($valor), ENT_QUOTES, 'UTF-8');
     }
 }
+
+if (!function_exists('url_base')) {
+    /**
+     * Endereço público do site, sem barra no final (ex.: https://risenglish.com.br).
+     * Vem de APP_URL no .env; não usa o header Host, que pode ser forjado.
+     */
+    function url_base(): string
+    {
+        return rtrim(getenv('APP_URL') ?: 'https://risenglish.com.br', '/');
+    }
+}
+
+if (!function_exists('link_notificacao_aula')) {
+    /**
+     * Caminho absoluto (a partir da raiz do site) da página da aula para cada perfil.
+     * O professor abre detalhes_aula?aula_id=X; o aluno abre detalhes_aula?id=X.
+     */
+    function link_notificacao_aula(string $perfil, int $aula_id, string $ancora = ''): string
+    {
+        $link = $perfil === 'professor'
+            ? '/p/professor/detalhes_aula?aula_id=' . $aula_id
+            : '/p/aluno/detalhes_aula?id=' . $aula_id;
+        return $link . ($ancora !== '' ? '#' . $ancora : '');
+    }
+}
+
+if (!function_exists('href_notificacao')) {
+    /**
+     * Link para exibir uma notificação nas páginas de p/aluno e p/professor (sino do
+     * dashboard e página de notificações). Quando a notificação é de uma aula, monta um
+     * link relativo à pasta do perfil, que funciona em produção e no ambiente local.
+     * Aceita também os links antigos gravados no banco ("detalhes_aula.php?id=X#anotacoes").
+     */
+    function href_notificacao(string $perfil, array $notif): string
+    {
+        $link = (string) ($notif['link'] ?? '');
+        $aula_id = (int) ($notif['aula_id'] ?? 0);
+        if (!$aula_id && preg_match('/[?&](?:id|aula_id)=(\d+)/', $link, $m)) {
+            $aula_id = (int) $m[1];
+        }
+        if ($aula_id > 0) {
+            $parametro = $perfil === 'professor' ? 'aula_id' : 'id';
+            $ancora = strpos($link, '#anotacoes') !== false ? '#anotacoes' : '';
+            return 'detalhes_aula?' . $parametro . '=' . $aula_id . $ancora;
+        }
+        // Sem aula: só aceita links do próprio site (caminho relativo ou absoluto); o resto vai para a lista
+        if ($link === '' || preg_match('#^[a-z][a-z0-9+.-]*:|^//#i', $link)) {
+            return 'notificacoes';
+        }
+        return $link;
+    }
+}

@@ -15,7 +15,7 @@ $acao = $_GET['acao'] ?? '';
 try {
     // Buscar notificações não lidas
     if ($acao === 'buscar_nao_lidas') {
-        $sql = "SELECT id, titulo, mensagem, link, icone, cor, data_criacao 
+        $sql = "SELECT id, titulo, mensagem, link, aula_id, icone, cor, data_criacao 
                 FROM notificacoes 
                 WHERE usuario_id = :user_id AND lida = 0 
                 ORDER BY data_criacao DESC 
@@ -46,12 +46,8 @@ try {
                 $notif['data_formatada'] = $data->format('d/m/Y H:i');
             }
             
-            // CORREÇÃO: Adicionar o caminho correto baseado no tipo de usuário
-            if ($user_tipo === 'professor') {
-                $notif['link'] = '/Risenglish/p/professor/' . $notif['link'];
-            } else {
-                $notif['link'] = '/Risenglish/p/aluno/' . $notif['link'];
-            }
+            // Link relativo à pasta do perfil (o dashboard que mostra o sino fica em p/professor/)
+            $notif['link'] = href_notificacao('professor', $notif);
         }
         
         // Contar total não lidas

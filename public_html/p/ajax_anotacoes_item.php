@@ -113,9 +113,8 @@ try {
                                     VALUES 
                                     (:professor_id, 'anotacao_aluno', :titulo, :mensagem, :link, 'fas fa-pen', '#28a745', :aula_id)";
 
-                // Link direto para a página da aula com a anotação em destaque
-                // CORREÇÃO: Removido /Risenglish/ do início, pois o caminho já é relativo
-                $link_notificacao = "detalhes_aula.php?id=" . $aula_id . "#anotacoes";
+                // Link direto para a página da aula do professor (ele abre detalhes_aula?aula_id=X)
+                $link_notificacao = link_notificacao_aula('professor', (int) $aula_id, 'anotacoes');
 
                 $titulo_notif = "Nova anotação de " . htmlspecialchars($user_nome);
                 $mensagem_notif = "O aluno " . htmlspecialchars($user_nome) . " adicionou uma anotação na aula \"" . 
@@ -139,8 +138,8 @@ try {
                                     VALUES 
                                     (:aluno_id, 'comentario_professor', :titulo, :mensagem, :link, 'fas fa-chalkboard-teacher', '#007bff', :aula_id)";
 
-                // Link direto para a página da aula com a anotação em destaque
-                $link_notificacao = "detalhes_aula.php?id=" . $aula_id . "#anotacoes";
+                // Link direto para a página da aula do aluno (ele abre detalhes_aula?id=X)
+                $link_notificacao = link_notificacao_aula('aluno', (int) $aula_id, 'anotacoes');
 
                 $titulo_notif = "Professor respondeu sua anotação";
                 $mensagem_notif = "O professor " . htmlspecialchars($user_nome) . " respondeu à sua anotação na aula \"" . 

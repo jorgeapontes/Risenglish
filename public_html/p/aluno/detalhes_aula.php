@@ -166,9 +166,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['salvar_anotacao'])) {
         if (!empty($aula['email_professor'])) {
             $assunto = "Aluno {$aluno_nome} salvou uma nova anotação na aula: {$aula['titulo_aula']}";
             $excerpt = mb_substr(strip_tags($conteudo), 0, 300);
-            $scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
-            $host = $_SERVER['HTTP_HOST'] ?? 'localhost';
-            $link = $scheme . '://' . $host . '/Risenglish/p/professor/detalhes_aula.php?id=' . $aula_id;
+            // Endereço vem do APP_URL (.env), não do header Host; o professor abre a aula por aula_id
+            $link = url_base() . link_notificacao_aula('professor', (int) $aula_id, 'anotacoes');
             $html = "<p>Olá " . htmlspecialchars($aula['nome_professor']) . ",</p>" .
                     "<p>O aluno <strong>" . htmlspecialchars($aluno_nome) . "</strong> adicionou uma anotação na aula <strong>" . htmlspecialchars($aula['titulo_aula']) . "</strong>.</p>" .
                     "<p>Trecho da anotação:</p><blockquote>" . nl2br(htmlspecialchars($excerpt)) . "</blockquote>" .
