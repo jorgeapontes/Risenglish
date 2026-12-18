@@ -16,6 +16,9 @@ if (!defined('PASTA_PRIVADA')) {
     }
 }
 
+// Páginas que passam de 1 s ficam registradas (seção Lentidão do monitoramento do master)
+require_once __DIR__ . '/lentidao.php';
+
 // Read DB credentials from environment with sensible defaults
 $dbHost = getenv('DB_HOST') ?: 'localhost';
 $dbUser = getenv('DB_USER') ?: 'root';

@@ -19,6 +19,7 @@
  *      Opção --backup-agora força um backup mesmo que o último tenha menos de 7 dias.
  *   8. Log de erros do site (PASTA_PRIVADA/logs/erros_site.log): rotação acima de 5 MB
  *      e contagem dos erros graves surgidos desde a última execução.
+ *   8b. Páginas lentas (seção Lentidão): apaga registros com mais de 30 dias.
  *   9. Tamanhos (banco, uploads, backups) e o resultado da execução vão para a tabela cron_execucoes
  *      (é o que a tela de Monitoramento do master mostra).
  *   7b. Apaga sobras que não devem existir no site (log de depuração antigo, endpoints sem uso e,
@@ -378,6 +379,18 @@ try {
 }
 
 // =====================================================================
+// 8b. Páginas lentas (seção Lentidão): apaga registros com mais de 30 dias e conta os da semana
+// =====================================================================
+$lentasSemana = 0;
+try {
+    $removidasLentas = lentidao_limpar();
+    $lentasSemana = count(lentidao_ler(7));
+    $resumo['paginas_lentas_7d'] = $lentasSemana . ($removidasLentas ? " ({$removidasLentas} antigas apagadas)" : '');
+} catch (Throwable $e) {
+    error_log('Erro na manutenção (páginas lentas): ' . $e->getMessage());
+}
+
+// =====================================================================
 // 9. Tamanhos e espaço em disco
 // =====================================================================
 $tamanhoBanco = (int) $pdo->query("SELECT COALESCE(SUM(data_length + index_length), 0) FROM information_schema.tables WHERE table_schema = DATABASE()")->fetchColumn();
@@ -443,6 +456,7 @@ if (($forcarResumo || date('N') === '1') && !$alertas && filter_var($emailAlerta
                     . ' · banco ' . mb($tamanhoBanco) . ', arquivos ' . mb($tamanhoUploads),
                 'Logins'            => "{$loginsSemana} na semana · {$falhasSemana} senha(s) errada(s)",
                 'Auditoria'         => "{$acoesSemana} ação(ões) registrada(s)" . ($negadosSemana ? " · {$negadosSemana} acesso(s) negado(s)" : ''),
+                'Páginas lentas'    => $lentasSemana ? "{$lentasSemana} acima de 1 s na semana — veja a seção Lentidão" : 'nenhuma acima de 1 s',
                 'Erros do site'     => $tamanhoLogErros > 0 ? 'há registros (' . mb($tamanhoLogErros) . ') — veja a seção Erros' : 'nenhum registrado',
             ];
             // "Tudo certo" só quando a semana não teve alerta nem erro registrado no site

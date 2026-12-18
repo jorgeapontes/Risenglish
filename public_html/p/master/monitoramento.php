@@ -198,7 +198,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['acao'] ?? '') === 'limpar_
 $mensagem = $_SESSION['monitoramento_msg'] ?? null;
 unset($_SESSION['monitoramento_msg']);
 
-$abas = ['saude' => 'Saúde', 'admins' => 'Admins', 'auditoria' => 'Auditoria', 'seguranca' => 'Segurança', 'erros' => 'Erros', 'backups' => 'Backups', 'configuracoes' => 'Configurações'];
+$abas = ['saude' => 'Saúde', 'admins' => 'Admins', 'auditoria' => 'Auditoria', 'seguranca' => 'Segurança', 'erros' => 'Erros', 'lentidao' => 'Lentidão', 'backups' => 'Backups', 'configuracoes' => 'Configurações'];
 $aba = isset($abas[$_GET['aba'] ?? '']) ? $_GET['aba'] : 'saude';
 $pastaBackups = PASTA_PRIVADA . '/backups';
 $arquivoErros = PASTA_PRIVADA . '/logs/erros_site.log';
@@ -363,6 +363,13 @@ if ($aba === 'erros') {
         }
         $linhasErro = array_slice(array_reverse($linhas), 0, 150);
     }
+}
+
+// ===== Aba Lentidão: páginas que passaram de 1 s (includes/lentidao.php, carregado pela conexao.php) =====
+if ($aba === 'lentidao') {
+    $diasLentidao = in_array((int) ($_GET['dias'] ?? 7), [1, 7, 30], true) ? (int) ($_GET['dias'] ?? 7) : 7;
+    $registrosLentos = lentidao_ler($diasLentidao);
+    $resumoLentidao = lentidao_resumo($registrosLentos);
 }
 ?>
 <!DOCTYPE html>
@@ -812,6 +819,65 @@ if ($aba === 'erros') {
                 </div>
             <?php else: ?>
                 <p class="texto-vazio">Nenhum erro registrado.</p>
+            <?php endif; ?>
+
+        <?php elseif ($aba === 'lentidao'): ?>
+            <p class="contagem-acessos">
+                Páginas do site que demoraram mais de <?= number_format(LENTIDAO_LIMITE_MS / 1000, 0) ?> segundo para responder.
+                Uma ou outra de vez em quando é normal (servidor ocupado naquele instante); a mesma página aparecendo muitas vezes,
+                ou o total crescendo semana a semana, indica que ela precisa de otimização ou que o plano de hospedagem está no limite.
+                Downloads de arquivos (PDFs, anexos e backups) não entram, porque demoram pelo tamanho do arquivo.
+                Os registros ficam <?= LENTIDAO_DIAS ?> dias.
+            </p>
+            <div class="d-flex flex-wrap gap-2 mb-3">
+                <?php foreach ([1 => 'Últimas 24 h', 7 => '7 dias', 30 => '30 dias'] as $dias => $rotulo): ?>
+                    <a href="monitoramento?aba=lentidao&amp;dias=<?= $dias ?>" class="btn <?= $diasLentidao === $dias ? 'btn-filtrar' : 'btn-outline-secondary' ?>"><?= $rotulo ?></a>
+                <?php endforeach; ?>
+            </div>
+            <h2 class="titulo-secao">Por página (<?= count($registrosLentos) ?> requisição(ões) lenta(s))</h2>
+            <div class="table-responsive mb-4">
+                <table class="table tabela-acessos tabela-cartoes">
+                    <thead>
+                        <tr><th>Página</th><th>Vezes</th><th>Tempo típico</th><th>Pior tempo</th><th>Última vez</th></tr>
+                    </thead>
+                    <tbody>
+                        <?php foreach (array_slice($resumoLentidao, 0, 50) as $grupo): ?>
+                            <tr>
+                                <td><span class="texto-secundario"><?= e($grupo['metodo']) ?></span> <?= e($grupo['pagina']) ?>
+                                    <div class="texto-secundario small text-break"><?= e($grupo['exemplo']) ?></div></td>
+                                <td><?= (int) $grupo['vezes'] ?></td>
+                                <td class="text-nowrap"><?= number_format($grupo['mediana'] / 1000, 1, ',', '') ?> s</td>
+                                <td class="text-nowrap"><?= number_format($grupo['pior'] / 1000, 1, ',', '') ?> s</td>
+                                <td class="text-nowrap texto-secundario"><?= date('d/m/Y H:i', $grupo['ultima']) ?></td>
+                            </tr>
+                        <?php endforeach; ?>
+                        <?php if (!$resumoLentidao): ?>
+                            <tr><td colspan="5" class="text-center py-4 texto-vazio">Nenhuma página lenta no período. 👍</td></tr>
+                        <?php endif; ?>
+                    </tbody>
+                </table>
+            </div>
+            <?php if ($registrosLentos): ?>
+                <h2 class="titulo-secao">Mais recentes</h2>
+                <div class="table-responsive">
+                    <table class="table tabela-acessos tabela-cartoes">
+                        <thead>
+                            <tr><th>Data</th><th>Página</th><th>Tempo</th><th>Memória</th><th>Quem</th><th>HTTP</th></tr>
+                        </thead>
+                        <tbody>
+                            <?php foreach (array_slice($registrosLentos, 0, 100) as $r): ?>
+                                <tr>
+                                    <td class="text-nowrap"><?= date('d/m/Y H:i:s', (int) $r['t']) ?></td>
+                                    <td class="text-break"><?= e($r['metodo'] . ' ' . ($r['url'] ?? $r['pagina'])) ?></td>
+                                    <td class="text-nowrap"><?= number_format($r['ms'] / 1000, 1, ',', '') ?> s</td>
+                                    <td class="text-nowrap texto-secundario"><?= e((string) ($r['mb'] ?? '?')) ?> MB</td>
+                                    <td class="texto-secundario"><?= e((string) ($r['quem'] ?? '')) ?></td>
+                                    <td class="texto-secundario"><?= (int) ($r['status'] ?? 0) ?></td>
+                                </tr>
+                            <?php endforeach; ?>
+                        </tbody>
+                    </table>
+                </div>
             <?php endif; ?>
 
         <?php elseif ($aba === 'backups'): ?>
